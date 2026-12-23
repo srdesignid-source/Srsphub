@@ -13,8 +13,9 @@ This branch adds a vendor workspace to the existing SRSP OrderHub repository.
 Two additive migrations were applied to project `ztqnvuusizzsawpkgmcs` (SRSP PROJECT HUB):
 - `supabase/migrations/202612230001_vendor_workspace.sql`
 - `supabase/migrations/202612230002_vendor_workspace_hardening.sql`
+- `supabase/migrations/202612230003_vendor_order_previews.sql`
 
-The migrations create vendor portal tables, RLS policies, a private storage bucket, the default-vendor setting, an automatic job assignment trigger, and RPCs for vendor jobs, account linking, and payment receipt confirmation.
+The migrations create vendor portal tables, RLS policies, a private storage bucket, the default-vendor setting, an automatic job assignment trigger, RPCs for vendor jobs, account linking and payment receipt confirmation, plus restricted access to image references already attached to assigned orders.
 
 The default vendor is currently unset, so the new auto-assignment trigger does not assign any new orders until an admin selects a default vendor in the portal.
 
