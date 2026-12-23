@@ -1,0 +1,13 @@
+# Publish the web app only; keep repository and migration sources private from static asset serving.
+README_VENDOR_WORKSPACE.md
+*.md
+*.zip
+*.sql
+supabase/
+wrangler.jsonc
+.assetsignore
+.gitignore
+.github/
+.git/
+.wrangler/
+node_modules/
