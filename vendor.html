@@ -22,7 +22,7 @@ let session=null,mode='vendor',profile=null,account=null,jobs=[],orders=[],partn
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(function(){$('toast').classList.add('hidden')},3500)}
 function fail(e){console.error(e);toast(e&&e.message?e.message:String(e))}
 function isAdmin(p){return !!p&&['owner','admin'].includes(p.role)&&p.access_status==='approved'}
-function jobActive(j){return !['Selesai','Dibatalkan'].includes(String(j.order_status||''))&&j.archived_at==null}
+function jobActive(j){const status=j.order_status||(j.order&&j.order.status)||'',archived=j.archived_at||(j.order&&j.order.archived_at);return !['Selesai','Dibatalkan'].includes(String(status))&&!archived}
 function fileById(id){return files.find(function(f){return f.id===id})}
 $('signIn').onclick=async function(){$('authError').textContent='';const r=await supa.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error)$('authError').textContent=r.error.message};
 $('password').addEventListener('keydown',function(e){if(e.key==='Enter')$('signIn').click()});
