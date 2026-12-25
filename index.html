@@ -640,7 +640,36 @@ window.archiveOrder=async id=>{if(!await uiConfirm({title:'Arsipkan order ini?',
 window.restoreOrder=async id=>{const {error}=await sb.from('orders').update({archived_at:null,updated_at:new Date().toISOString()}).eq('id',id);if(error){toast('Gagal memulihkan: '+error.message);return}toast('Order dipulihkan ke antrean.');await loadOrders()};
 window.permanentlyDeleteOrder=async id=>{if(!await uiConfirm({title:'Hapus order secara permanen?',message:'Order beserta gambar referensinya akan dihapus. Tindakan ini tidak dapat dibatalkan. Pastikan kamu sudah memilih order yang benar.',icon:'🗑️',variant:'danger',confirmText:'Hapus permanen',cancelText:'Batalkan'}))return;const o=orders.find(x=>x.id===id);try{const paths=(o?.attachments||[]).map(a=>a.storage_path);if(paths.length){const {error:se}=await sb.storage.from('order-references').remove(paths);if(se)throw new Error('Gagal menghapus file referensi: '+se.message)}const {error}=await sb.from('orders').delete().eq('id',id);if(error)throw error;toast('Order dan gambar referensi dihapus permanen.');await loadOrders()}catch(err){toast('Order belum dihapus: '+err.message)}};
 $('archiveFilter').onchange=render;
-$('orderForm').onsubmit=async e=>{e.preventDefault();const id=$('oid').value;const payload={customer_name:$('customer').value.trim(),order_title:$('orderTitle').value.trim()||null,phone:$('phone').value.trim()||null,order_type:$('type').value,fabric_material:$('fabricMaterial').value.trim()||null,quantity:Number($('qty').value||1),deadline:$('deadline').value||null,assigned_to:$('pic').value||null,status:$('status').value,total_amount:parseRupiah($('total').value),notes:$('notes').value.trim(),followup_date:$('followup').value||null,updated_at:new Date().toISOString()};let result,orderId=id;if(id)result=await sb.from('orders').update(payload).eq('id',id);else{result=await sb.from('orders').insert({...payload,payment_status:'Belum bayar',paid_amount:0,created_by:user.id}).select('id').single();orderId=result.data?.id}if(result.error){toast('Gagal menyimpan: '+result.error.message);return}try{if(selectedReferenceFiles.length){if(!orderId)throw new Error('ID order tidak ditemukan untuk menyimpan gambar');await uploadOrderReferences(orderId,selectedReferenceFiles)}}catch(err){toast(err.message+' Order tersimpan; coba edit order dan unggah gambar kembali.');await loadOrders();return}hide('orderModal');toast('Order dan referensi berhasil disimpan.');await loadOrders()};$('total').addEventListener('input',()=>formatRupiahInput($('total')));$('total').addEventListener('focus',()=>{$('total').value=String(parseRupiah($('total').value)||'')});$('total').addEventListener('blur',()=>formatRupiahInput($('total')));window.editOrder=id=>{let o=orders.find(x=>x.id===id);if(o)openOrder(o)};window.cycleStatus=async id=>{let o=orders.find(x=>x.id===id);if(!o)return;let status=STATUSES[(STATUSES.indexOf(o.status)+1)%STATUSES.length];const {error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)toast('Gagal mengubah status: '+error.message);else{toast('Status diperbarui: '+status);await loadOrders()}};
+$('orderForm').onsubmit=async e=>{
+ e.preventDefault();
+ const form=$('orderForm'),saveButton=form.querySelector('button[type="submit"]');
+ if(form.dataset.saving==='1')return;
+ form.dataset.saving='1';if(saveButton){saveButton.disabled=true;saveButton.dataset.originalText=saveButton.textContent;saveButton.textContent='Menyimpan…'}
+ const id=$('oid').value;
+ const payload={customer_name:$('customer').value.trim(),order_title:$('orderTitle').value.trim()||null,phone:$('phone').value.trim()||null,order_type:$('type').value,fabric_material:$('fabricMaterial').value.trim()||null,quantity:Number($('qty').value||1),deadline:$('deadline').value||null,assigned_to:$('pic').value||null,status:$('status').value,total_amount:parseRupiah($('total').value),notes:$('notes').value.trim(),followup_date:$('followup').value||null,updated_at:new Date().toISOString()};
+ let orderId=id,orderSaved=false,attachmentWarning='';
+ try{
+  let result;
+  if(id)result=await sb.from('orders').update(payload).eq('id',id);
+  else{result=await sb.from('orders').insert({...payload,payment_status:'Belum bayar',paid_amount:0,created_by:user.id}).select('id').single();orderId=result.data?.id}
+  if(result.error)throw new Error(result.error.message);
+  if(!id&&!orderId)throw new Error('Database belum mengembalikan ID order. Periksa daftar order sebelum mencoba menyimpan ulang.');
+  orderSaved=true;
+  if(selectedReferenceFiles.length){
+   try{await uploadOrderReferences(orderId,selectedReferenceFiles)}
+   catch(err){attachmentWarning='Order sudah tersimpan, tetapi gambar referensi gagal diunggah: '+(err?.message||'kesalahan tidak diketahui')+'. Buka Edit Order untuk mengunggah ulang.'}
+  }
+  hide('orderModal');
+  $('orderForm').reset();selectedReferenceFiles=[];$('referencePreview').innerHTML='';$('existingReferences').innerHTML='';
+  toast(attachmentWarning|| (id?'Perubahan order berhasil disimpan.':'Order baru berhasil disimpan.'));
+  await loadOrders();
+ }catch(err){
+  toast((orderSaved?'Order tersimpan. ':'Gagal menyimpan order: ')+(err?.message||'Terjadi kesalahan tidak diketahui.'));
+  if(orderSaved){hide('orderModal');await loadOrders()}
+ }finally{
+  form.dataset.saving='0';if(saveButton){saveButton.disabled=false;saveButton.textContent=saveButton.dataset.originalText||'Simpan ke database'}
+ }
+};$('total').addEventListener('input',()=>formatRupiahInput($('total')));$('total').addEventListener('focus',()=>{$('total').value=String(parseRupiah($('total').value)||'')});$('total').addEventListener('blur',()=>formatRupiahInput($('total')));window.editOrder=id=>{let o=orders.find(x=>x.id===id);if(o)openOrder(o)};window.cycleStatus=async id=>{let o=orders.find(x=>x.id===id);if(!o)return;let status=STATUSES[(STATUSES.indexOf(o.status)+1)%STATUSES.length];const {error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)toast('Gagal mengubah status: '+error.message);else{toast('Status diperbarui: '+status);await loadOrders()}};
 let detailOrderId=null;function detailRow(label,value){return `<div style="padding:8px 0;border-bottom:1px solid #eeeaf7"><div class="muted">${esc(label)}</div><div style="overflow-wrap:anywhere;font-weight:600">${value||'—'}</div></div>`}
 function initDivisionProgressPreview(){
  const box=$('divisionProgressPreview');if(!box)return;
