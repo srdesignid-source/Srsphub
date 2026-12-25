@@ -706,11 +706,17 @@ function syncOrderPrintButtons(){
 }
 if(orderContainer){
  syncOrderPrintButtons();
- new MutationObserver(syncOrderPrintButtons).observe(orderContainer,{childList:true,subtree:true});
+ // Observe only newly inserted order cards. Button/text mutations must not retrigger this observer.
+ const orderPrintObserver=new MutationObserver(records=>{
+  const addedOrderCard=records.some(record=>Array.from(record.addedNodes||[]).some(node=>{
+   if(node.nodeType!==1)return false;
+   return (node.matches&&node.matches('article[data-order-id]')) || (node.querySelector&&node.querySelector('article[data-order-id]'));
+  }));
+  if(addedOrderCard)syncOrderPrintButtons();
+ });
+ orderPrintObserver.observe(orderContainer,{childList:true,subtree:true});
  const waitForOrders=setInterval(()=>{if(Array.isArray(window.__srspOrders)&&window.__srspOrders.length){syncOrderPrintButtons();clearInterval(waitForOrders)}},500);
 }
-const originalToast=window.toast; // retain existing app feedback behavior
-const waitForOrders=setInterval(()=>{if(Array.isArray(window.__srspOrders)&&window.__srspOrders.length){clearInterval(waitForOrders)}},500);
 })();
 </script>
 
