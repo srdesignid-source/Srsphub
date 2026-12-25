@@ -47,6 +47,18 @@
 @media(max-width:1050px){.vendor-card-layout{grid-template-columns:minmax(200px,30%) minmax(0,1fr);gap:14px}.vendor-preview{height:235px;max-height:235px}.manager-note-box{grid-column:1/-1;height:112px;align-self:stretch}.quick-checklist{margin-top:14px}}
 @media(max-width:680px){.vendor-job{padding:11px!important;margin:9px auto!important}.vendor-card-layout{grid-template-columns:1fr;gap:11px}.vendor-preview{width:100%;height:auto;max-height:290px;aspect-ratio:1/1;object-fit:contain}.vendor-order-code{font-size:16px}.vendor-job .job-title{font-size:17px}.vendor-tags span{font-size:10px}.quantity-tag{font-size:30px!important}.vendor-action-stack{max-width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}.vendor-download-stack{width:100%}.vendor-action-button{width:100%;min-height:34px;font-size:11px!important}.vendor-action-line{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:4px}.vendor-action-line .vendor-action-button{flex-basis:auto}.print-status{font-size:10px}.manager-note-box{grid-column:auto;height:110px}.quick-checklist{margin-top:13px;padding:9px}.quick-checklist-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.quick-check{white-space:normal;padding:7px;min-width:0}.vendor-card-footer{position:relative}.vendor-archive-button{width:100%}}
 
+/* Bulk actions for the Vendor file archive */
+.file-archive-bulkbar{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:10px;padding:11px 12px;margin:10px 0 12px;border:1px solid #dce5f0;background:#f8fbff;border-radius:10px}
+.file-archive-select-all,.file-archive-select{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#334155;font-size:11px;font-weight:750;cursor:pointer;margin:0}
+.file-archive-select-all input,.file-archive-select input{width:16px;height:16px;margin:0;accent-color:#5941c7;cursor:pointer}
+.file-archive-selected-count{font-size:11px;color:#64748b;white-space:nowrap}
+.file-archive-bulk-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.file-archive-bulk-actions button{padding:8px 10px!important;font-size:11px!important;line-height:1.2}
+.file-archive-bulk-actions button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.2)}
+.file-archive-bulk-message{grid-column:1/-1;font-size:10px;color:#64748b;line-height:1.35}
+.file-archive-row.has-select{grid-template-columns:22px 70px minmax(0,1fr) auto}
+.file-archive-row.has-select .file-archive-select{align-self:center}
+@media(max-width:800px){.file-archive-bulkbar{grid-template-columns:1fr auto}.file-archive-selected-count{justify-self:end}.file-archive-bulk-actions{grid-column:1/-1;justify-content:flex-start}.file-archive-bulk-actions button{flex:1}.file-archive-bulk-message{grid-column:1/-1}.file-archive-row.has-select{grid-template-columns:22px 54px minmax(0,1fr)}.file-archive-row.has-select .file-archive-actions{grid-column:2/-1;justify-content:flex-start}}
 /* Download bundle, proof gallery, file archive and preview */
 .proof-gallery{margin-top:8px;max-width:235px}.proof-gallery>b{font-size:10px;display:block;margin-bottom:5px}.proof-thumbnails{display:flex;flex-wrap:wrap;gap:7px}.proof-item{width:63px;min-width:0}.proof-thumb-button{padding:0!important;width:63px;height:55px;border:1px solid #d7e1ed!important;border-radius:7px!important;overflow:hidden;background:#f6f8fc!important}.proof-thumb-button img{width:100%;height:100%;object-fit:cover;display:block}.proof-item-actions{display:flex;gap:3px;margin-top:3px}.proof-item-actions button{flex:1;min-width:0;padding:3px 4px!important;font-size:9px!important;line-height:1.2}.proof-gallery>small{display:block;margin-top:4px;font-size:9px;line-height:1.25}.file-archive{background:#fff;border:1px solid #dce5f0;border-radius:13px;padding:14px;margin:8px 0}.file-archive-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.file-archive-head h3{font-size:16px;margin:0}.file-archive-tabs{display:flex;gap:7px;flex-wrap:wrap}.file-archive-tabs button.active{background:#5941c7;color:white}.file-archive-list{display:grid;gap:8px}.file-archive-row{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid #e7edf5;border-radius:10px;padding:9px;background:#fbfdff}.file-archive-thumb{width:70px;height:58px;object-fit:cover;background:#f4f7fa;border:1px solid #e0e7f0;border-radius:7px}.file-archive-name{font-size:12px;font-weight:800;overflow-wrap:anywhere}.file-archive-meta{font-size:10px;color:#728096;margin-top:3px}.file-archive-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.file-archive-actions button{padding:6px 8px!important;font-size:10px!important}.file-preview-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.82);display:flex;align-items:center;justify-content:center;padding:18px}.file-preview-dialog{background:#fff;border-radius:13px;max-width:min(1000px,96vw);max-height:94vh;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 20px 80px #0005}.file-preview-header{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:800}.file-preview-img{display:block;max-width:92vw;max-height:78vh;object-fit:contain}.file-preview-close{align-self:flex-end}
 @media(max-width:700px){.file-archive-row{grid-template-columns:54px minmax(0,1fr);gap:8px}.file-archive-thumb{width:54px;height:52px}.file-archive-actions{grid-column:1/-1;justify-content:flex-start}.file-archive-actions button{flex:1}.proof-gallery{max-width:100%}.file-archive-head h3{font-size:14px}}
@@ -159,6 +171,79 @@ function updateChecklistSummary(jobId){const card=document.querySelector('[data-
 function openArchiveWhatsApp(j){const o=j.order||{},msg='SRSP OrderHub — Pekerjaan vendor selesai/diarsipkan\\nOrder: '+(o.order_no||'—')+'\\nPelanggan: '+(o.customer_name||o.order_name||'—')+'\\nJudul: '+(o.order_title||o.order_type||'—')+'\\nJumlah: '+Number(o.quantity||1)+' pcs\\nVendor: '+((j.partner&&j.partner.name)||j.partner_name_snapshot||'—');openWorkflow('Pekerjaan diarsipkan','Pekerjaan sudah masuk arsip. Kirim pemberitahuan WhatsApp ke nomor SRSP yang tersimpan di Pengaturan Aplikasi?', [{label:'Kirim WhatsApp',className:'success',run:function(){const phone=vendorWhatsappPhone||'6282227006082';window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener');closeWorkflow()}},{label:'Nanti',className:'soft',run:closeWorkflow}])}
 let jsZipLoadPromise=null;
 async function ensureVendorZipLibrary(){if(window.JSZip)return window.JSZip;if(!jsZipLoadPromise)jsZipLoadPromise=new Promise(function(resolve,reject){const tag=document.createElement('script');tag.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';tag.onload=function(){window.JSZip?resolve(window.JSZip):reject(new Error('Library ZIP tidak tersedia.'))};tag.onerror=function(){reject(new Error('Gagal memuat pembuat ZIP. Periksa koneksi internet.'))};document.head.appendChild(tag)});return jsZipLoadPromise}
+function getSelectedArchivedFiles(){return Array.from(selectedArchiveFileIds).map(function(id){return fileById(id)}).filter(function(f){return f&&!!f.archived_at})}
+function updateArchiveBulkToolbar(){
+const root=$('jobs');if(!root)return;
+const checks=Array.from(root.querySelectorAll('[data-select-archive-file]')),picked=checks.filter(function(x){return x.checked}),ids=picked.map(function(x){return x.dataset.selectArchiveFile});
+const chosen=ids.map(function(id){return fileById(id)}).filter(Boolean),containsHub=chosen.some(function(f){return String(f.id).startsWith('orderref:')});
+const all=root.querySelector('[data-select-all-archive]');if(all){all.checked=checks.length>0&&picked.length===checks.length;all.indeterminate=picked.length>0&&picked.length<checks.length}
+const count=root.querySelector('[data-archive-selected-count]');if(count)count.textContent=picked.length+' file dipilih';
+const dl=root.querySelector('[data-bulk-download-archived]'),restore=root.querySelector('[data-bulk-restore-archived]'),del=root.querySelector('[data-bulk-delete-archived]');
+if(dl)dl.disabled=!picked.length;
+if(restore)restore.disabled=!picked.length;
+if(del){del.disabled=!picked.length||mode!=='admin'||containsHub;del.title=containsHub?'Lampiran sumber SRSP Hub harus dihapus melalui SRSP Hub.':mode!=='admin'?'Hapus permanen hanya untuk manager SRSP.':''}
+const message=root.querySelector('[data-archive-bulk-message]');
+if(message){if(containsHub)message.textContent='Pilihan mencakup lampiran asli SRSP Hub. File itu bisa diunduh atau dipulihkan, tetapi tidak bisa dihapus permanen dari Vendor Workspace.';else if(mode!=='admin')message.textContent='Hapus permanen hanya tersedia untuk manager SRSP. Kamu tetap bisa mengunduh atau memulihkan file yang dipilih.';else message.textContent='Pilih satu atau beberapa file. Hapus permanen hanya berlaku untuk file arsip yang dikelola Vendor; lampiran asli Hub dikelola dari SRSP Hub.'}
+}
+async function downloadSelectedArchivedFiles(ids,button){
+const chosen=ids.map(function(id){return fileById(id)}).filter(Boolean);
+if(!chosen.length)throw new Error('Pilih minimal satu file dari arsip.');
+if(chosen.some(function(f){return !f.archived_at||!f.storage_path}))throw new Error('Unduhan massal hanya menerima file arsip yang masih tersedia.');
+const original=button.textContent;button.disabled=true;
+try{
+toast('Menyiapkan '+chosen.length+' file ke satu ZIP…');
+const Zip=await ensureVendorZipLibrary(),zip=new Zip();
+for(let n=0;n<chosen.length;n++){
+const f=chosen[n],bucket=f.storage_bucket||'vendor-portal-private',r=await supa.storage.from(bucket).download(f.storage_path);
+if(r.error)throw new Error('Gagal mengunduh '+(f.file_name||'file')+': '+r.error.message);
+const base=String(f.file_name||'file').replace(/[\\/:*?"<>|]/g,'_');
+zip.file(String(n+1).padStart(2,'0')+'_'+base,r.data);
+button.textContent='Mengambil file '+(n+1)+'/'+chosen.length;
+}
+const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:5}},function(meta){button.textContent='Membuat ZIP '+Math.round(meta.percent)+'%'});
+const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SRSP-Arsip-File-'+new Date().toISOString().slice(0,10)+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},30000);
+toast(chosen.length+' file diunduh dalam satu ZIP.');
+}finally{button.disabled=false;button.textContent=original;updateArchiveBulkToolbar()}
+}
+async function restoreSelectedArchivedFiles(ids,button){
+const chosen=ids.map(function(id){return fileById(id)}).filter(Boolean);
+if(!chosen.length)throw new Error('Pilih minimal satu file dari arsip.');
+if(chosen.some(function(f){return !f.archived_at}))throw new Error('Semua file yang dipilih harus berada di arsip.');
+const original=button.textContent,failures=[];let restored=0;button.disabled=true;
+try{
+for(let n=0;n<chosen.length;n++){
+const f=chosen[n];button.textContent='Memulihkan '+(n+1)+'/'+chosen.length;
+try{const r=String(f.id).startsWith('orderref:')?await supa.rpc('vendor_portal_restore_order_attachment',{p_job_id:f.job_id,p_attachment_id:f.attachment_id}):await supa.rpc('vendor_portal_file_restore',{p_file_id:f.id});if(r.error)throw r.error;selectedArchiveFileIds.delete(f.id);restored++}catch(err){failures.push((f.file_name||'File')+': '+(err.message||String(err)))}
+}
+await loadData();
+if(restored)toast(restored+' file berhasil dipulihkan.');
+if(failures.length)openWorkflow('Sebagian file belum dipulihkan',failures.join('\n'),[{label:'Tutup',className:'primary',run:closeWorkflow}]);
+}finally{button.disabled=false;button.textContent=original;updateArchiveBulkToolbar()}
+}
+async function permanentlyDeleteSelectedArchivedFiles(ids,button){
+if(mode!=='admin')throw new Error('Hapus permanen hanya untuk manager SRSP.');
+const chosen=ids.map(function(id){return fileById(id)}).filter(Boolean);
+if(!chosen.length)throw new Error('Pilih minimal satu file dari arsip.');
+if(chosen.some(function(f){return !f.archived_at||String(f.id).startsWith('orderref:')}))throw new Error('File sumber SRSP Hub tidak bisa dihapus dari Vendor Workspace. Pilih hanya file arsip vendor.');
+const names=chosen.slice(0,6).map(function(f){return '• '+(f.file_name||'File')}).join('\n')+(chosen.length>6?'\n• dan '+(chosen.length-6)+' file lainnya':'');
+openWorkflow('Hapus '+chosen.length+' file secara permanen?','File berikut tidak dapat dipulihkan setelah dihapus dari penyimpanan:\n\n'+names+'\n\nLanjutkan hanya jika file memang sudah tidak dibutuhkan.',[{label:'HAPUS PERMANEN ('+chosen.length+')',className:'danger',run:async function(){
+let removed=0;const failures=[];
+for(let n=0;n<chosen.length;n++){
+const f=chosen[n];button.disabled=true;button.textContent='Menghapus '+(n+1)+'/'+chosen.length;
+try{
+const st=await supa.storage.from(f.storage_bucket||'vendor-portal-private').remove([f.storage_path]);
+if(st.error)throw st.error;
+const dr=await supa.from('vendor_portal_files').delete().eq('id',f.id).select('id');
+if(dr.error)throw dr.error;
+if(!dr.data||!dr.data.some(function(x){return x.id===f.id}))throw new Error('Objek penyimpanan terhapus, tetapi metadata belum dapat dihapus. Muat ulang dan periksa kembali.');
+selectedArchiveFileIds.delete(f.id);removed++;
+}catch(err){failures.push((f.file_name||'File')+': '+(err.message||String(err)))}
+}
+closeWorkflow();await loadData();
+if(removed)toast(removed+' file dihapus permanen dari penyimpanan.');
+if(failures.length)openWorkflow('Hasil penghapusan',removed+' file berhasil dihapus. '+failures.length+' file gagal:\n\n'+failures.join('\n'),[{label:'Tutup',className:'primary',run:closeWorkflow}]);
+}} ,{label:'Batal',className:'soft',run:closeWorkflow}]);
+}
 async function downloadAllVendorFiles(jobId,button){const job=jobs.find(function(j){return j.id===jobId});if(!job)throw new Error('Pekerjaan tidak ditemukan.');const list=files.filter(function(f){return f.job_id===jobId&&!f.archived_at&&(f.category==='source'||f.category==='order_preview')&&f.is_current!==false&&f.storage_path});if(!list.length)throw new Error('Belum ada file aktif dari SRSP untuk order ini.');const original=button.textContent;button.disabled=true;try{toast('Menyiapkan '+list.length+' file ke satu ZIP…');const Zip=await ensureVendorZipLibrary(),zip=new Zip();let count=0;for(let n=0;n<list.length;n++){const f=list[n],bucket=f.storage_bucket||'vendor-portal-private',r=await supa.storage.from(bucket).download(f.storage_path);if(r.error)throw new Error('Gagal mengambil '+(f.file_name||'file')+': '+r.error.message);const ext=String(f.file_name||'file').split('.').pop(),base=String(f.file_name||'file').replace(/[\\\\/:*?"<>|]/g,'_');zip.file(String(n+1).padStart(2,'0')+'_'+base, r.data);count++;button.textContent='Menyiapkan ZIP '+Math.round(count/list.length*100)+'%'}const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:5}},function(meta){button.textContent='Mengemas ZIP '+Math.round(meta.percent)+'%'});const url=URL.createObjectURL(blob),a=document.createElement('a'),code=String((job.order&&job.order.order_no)||job.order_no||jobId).replace(/[^a-z0-9_-]/gi,'_');a.href=url;a.download='SRSP-'+code+'-FILE-VENDOR.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},30000);toast('Semua file berhasil dikemas dalam satu ZIP.')}finally{button.disabled=false;button.textContent=original}}
 function renderJobs(){if(fileArchiveView){renderVendorFileArchive();return}setVendorArchiveView(false);const q=$('search').value.toLowerCase().trim(),f=$('filter').value,kind=$('jobTypeFilter').value.toLowerCase(),sort=$('sortJobs').value,pageSize=Number($('pageSize').value)||50;const unique=new Map();jobs.forEach(function(j){const key=j.order_id||j.id,current=unique.get(key),score=function(x){return checklists.filter(function(c){return c.job_id===x.id&&(c.status==='Selesai'||c.status==='Dilewati')}).length*100+files.filter(function(xf){return xf.job_id===x.id}).length*10+notes.filter(function(xn){return xn.job_id===x.id}).length*5+bills.filter(function(xb){return xb.job_id===x.id}).length*3};if(!current||score(j)>score(current))unique.set(key,j)});const all=Array.from(unique.values()),today=new Date();today.setHours(0,0,0,0);function deadlineDate(j){const d=j.order&&j.order.deadline||j.deadline;if(!d)return null;const dt=new Date(String(d).slice(0,10)+'T00:00:00');return Number.isNaN(dt.getTime())?null:dt}function late(j){const d=deadlineDate(j);return !!d&&d<today&&jobActive(j)}const list=all.filter(function(j){const title=[j.order&&j.order.order_no,j.order&&j.order.order_title,j.order&&j.order.customer_name,j.order&&j.order.order_type,j.job_type,j.partner&&j.partner.name].join(' ').toLowerCase(),type=String(j.order&&j.order.order_type||j.job_type||'').toLowerCase(),cs=checklists.filter(function(c){return c.job_id===j.id}),done=cs.length&&cs.every(function(c){return c.status==='Selesai'||c.status==='Dilewati'});return(!q||title.includes(q))&&(!kind||type.includes(kind))&&(f==='archived'?!!j.job_archived_at:(f==='all'?true:(f==='done'?done:!done&&jobActive(j))))});list.sort(function(a,b){if(sort==='customer')return String(a.order&&a.order.customer_name||'').localeCompare(String(b.order&&b.order.customer_name||''),'id');if(sort==='newest')return new Date(b.order&&b.order.created_at||b.created_at||0)-new Date(a.order&&a.order.created_at||a.created_at||0);const al=late(a),bl=late(b);if(al!==bl)return al?-1:1;const ad=deadlineDate(a),bd=deadlineDate(b);if(ad&&bd&&ad-bd)return ad-bd;if(ad&&!bd)return -1;if(!ad&&bd)return 1;return new Date(a.order&&a.order.created_at||a.created_at||0)-new Date(b.order&&b.order.created_at||b.created_at||0)});const total=list.length,totalPages=Math.max(1,Math.ceil(total/pageSize));currentPage=Math.min(currentPage,totalPages);const first=(currentPage-1)*pageSize,visible=list.slice(first,first+pageSize);$('queueCount').textContent=total?('Menampilkan '+(first+1)+'–'+Math.min(first+pageSize,total)+' dari '+total+' pekerjaan'):'Tidak ada pekerjaan yang cocok';$('jobs').innerHTML=visible.length?visible.map(function(j){return renderJob(j,late(j))}).join(''):'<div class="empty">Belum ada pesanan pada filter ini.</div>';const pg=$('pagination');pg.innerHTML=totalPages>1?'<button class="soft" data-page="prev" '+(currentPage===1?'disabled':'')+'>← Sebelumnya</button><span class="queue-count">Halaman '+currentPage+' dari '+totalPages+'</span><button class="soft" data-page="next" '+(currentPage===totalPages?'disabled':'')+'>Berikutnya →</button>':'';pg.querySelectorAll('[data-page]').forEach(function(b){b.onclick=function(){currentPage+=b.dataset.page==='next'?1:-1;renderJobs();$('jobs').scrollIntoView({behavior:'smooth',block:'start'})}})}
 function renderJob(j,isLate){
