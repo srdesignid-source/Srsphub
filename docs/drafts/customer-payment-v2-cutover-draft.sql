@@ -32,6 +32,10 @@ declare
   v_sum numeric;
   v_confirmed numeric;
   v_pending numeric;
+  v_source_count bigint;
+  v_source_sum numeric;
+  v_source_confirmed numeric;
+  v_source_pending numeric;
 begin
   select count(*), coalesce(sum(amount),0),
     coalesce(sum(amount) filter (where status='Terkonfirmasi'),0),
@@ -39,8 +43,20 @@ begin
   into v_count, v_sum, v_confirmed, v_pending
   from public.order_payments_legacy_archive;
 
+  select count(*), coalesce(sum(amount),0),
+    coalesce(sum(amount) filter (where status='Terkonfirmasi'),0),
+    coalesce(sum(amount) filter (where method='Transfer' and status='Menunggu konfirmasi'),0)
+  into v_source_count, v_source_sum, v_source_confirmed, v_source_pending
+  from public.order_payments;
+
+  if v_count <> v_source_count or v_sum <> v_source_sum
+     or v_confirmed <> v_source_confirmed or v_pending <> v_source_pending then
+    raise exception 'Archive/source mismatch. Archive count %, sum %, confirmed %, pending %; source count %, sum %, confirmed %, pending %. Stop cutover.',
+      v_count, v_sum, v_confirmed, v_pending, v_source_count, v_source_sum, v_source_confirmed, v_source_pending;
+  end if;
+
   if v_count <> 18 or v_sum <> 30757000 or v_confirmed <> 24257000 or v_pending <> 6500000 then
-    raise exception 'Legacy payment audit mismatch. Archive count %, sum %, confirmed %, pending %. Stop and re-audit before cutover.',
+    raise exception 'Legacy payment baseline changed. Archive count %, sum %, confirmed %, pending %. Re-audit before cutover.',
       v_count, v_sum, v_confirmed, v_pending;
   end if;
 end
