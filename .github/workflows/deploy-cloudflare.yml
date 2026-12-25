@@ -1,4 +1,4 @@
-name: Deploy SRSP OrderHub Worker
+name: Validate SRSP OrderHub source
 
 on:
   push:
@@ -10,12 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
-    name: Deploy to Cloudflare Workers
+  validate:
+    name: Validate source for Cloudflare Workers Builds
     runs-on: ubuntu-latest
     steps:
-      # This repository uses Git's SHA-256 object format. actions/checkout runs git init,
-      # so set the default format before checkout initializes its working directory.
       - name: Configure Git SHA-256 object format
         run: git config --global init.defaultObjectFormat sha256
 
@@ -24,19 +22,34 @@ jobs:
         with:
           ref: main
 
-      - name: Verify Cloudflare credentials are configured
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify required application files
+        shell: bash
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Add repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID before deployment."
-            exit 1
-          fi
+          set -euo pipefail
+          test -s index.html
+          test -s vendor.html
+          echo "Required SRSP OrderHub application files are present."
 
-      - name: Deploy ordermasuk Worker and static assets
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+      - name: Validate inline JavaScript syntax
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const files = ['index.html', 'vendor.html'];
+          let count = 0;
+          for (const file of files) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+            if (!scripts.length) throw new Error(`No inline script blocks found in ${file}`);
+            for (let i = 0; i < scripts.length; i++) {
+              try {
+                new Function(scripts[i][1]);
+              } catch (error) {
+                throw new Error(`JavaScript syntax error in ${file}, inline script ${i + 1}: ${error.message}`);
+              }
+              count++;
+            }
+            console.log(`Validated ${scripts.length} inline script block(s) in ${file}`);
+          }
+          console.log(`Validated ${count} inline script block(s) in total. Deployment is handled by the connected Cloudflare Workers Builds integration.`);
+          NODE
