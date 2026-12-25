@@ -568,7 +568,7 @@ function render(){
  $('sDesign').textContent=orders.filter(o=>!o.archived_at&&canonicalStatus(o.status)==='Proses Desain').length;
  $('sSewing').textContent=orders.filter(o=>!o.archived_at&&canonicalStatus(o.status)==='Menunggu Antrean Jahit').length;
  $('sReady').textContent=orders.filter(o=>!o.archived_at&&canonicalStatus(o.status)==='Siap Diambil').length;
- let f=orders.filter(o=>((archiveMode==='active'&&!o.archived_at)||(archiveMode==='archived'&&!!o.archived_at)||archiveMode==='all')&&(!q||[o.order_no,o.customer_name,o.phone,o.order_type,o.notes,o.profiles?.display_name].join(' ').toLowerCase().includes(q))&&(!tf||(o.order_type||'').trim()===tf)&&(!sf||canonicalStatus(o.status)===sf)&&(!pf||o.payment_status===pf));
+ let f=orders.filter(o=>((archiveMode==='active'&&!o.archived_at)||(archiveMode==='archived'&&!!o.archived_at)||archiveMode==='all')&&(currentView!=='orders'||o.status==='Menunggu verifikasi')&&(!q||[o.order_no,o.customer_name,o.phone,o.order_type,o.notes,o.profiles?.display_name].join(' ').toLowerCase().includes(q))&&(!tf||(o.order_type||'').trim()===tf)&&(!sf||canonicalStatus(o.status)===sf)&&(!pf||o.payment_status===pf));
  const sortMode=$('sortOrders')?.value||'newest';
  f.sort((a,b)=>{if(sortMode==='oldest')return new Date(a.created_at||0)-new Date(b.created_at||0);if(sortMode==='qty_desc')return Number(b.quantity||1)-Number(a.quantity||1)||new Date(b.created_at||0)-new Date(a.created_at||0);if(sortMode==='qty_asc')return Number(a.quantity||1)-Number(b.quantity||1)||new Date(b.created_at||0)-new Date(a.created_at||0);return new Date(b.created_at||0)-new Date(a.created_at||0)});
  if(currentView==='customers'){
@@ -576,7 +576,7 @@ function render(){
   $('orders').innerHTML=f.length?f.map(o=>`<article class="customer-row"><div><div class="customer-name">${esc(o.customer_name||'Tanpa nama')}</div><div class="muted">${esc(o.order_no||'Nomor order belum tersedia')}</div></div><div><div class="customer-order-detail">${esc(o.order_type||'Jenis order belum diisi')} · ${Number(o.quantity||1)} pcs</div><div class="customer-date customer-entry-date">Masuk: ${esc(formatOrderDate(o.created_at))}</div>${o.deadline?`<div class="customer-deadline">Deadline: ${esc(formatOrderDate(o.deadline+'T12:00:00'))}</div>`:'<div class="customer-deadline missing">Deadline belum diisi</div>'}</div><div class="customer-status">${esc(displayStatus(o.status))}</div><div class="customer-actions"><button class="soft" onclick="viewOrderDetail('${o.id}')">Lihat detail</button></div></article>`).join(''):'<div class="empty">Belum ada pelanggan/order yang cocok.</div>';
   $('attentionCount').textContent='0';$('attention').innerHTML='';return;
  }
- $('ordersTitle').textContent=archiveMode==='archived'?'Arsip Order':currentView==='orders'?'Semua antrean order':'Antrean pesanan bersama';
+ $('ordersTitle').textContent=archiveMode==='archived'?'Arsip Order':currentView==='orders'?'Order Masuk dari Customer':'Antrean pesanan bersama';
  $('orders').innerHTML=f.length?f.map(o=>{
   const incoming=o.status==='Menunggu verifikasi';
   const shownStatus=displayStatus(o.status);
