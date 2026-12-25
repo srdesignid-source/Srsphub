@@ -75,7 +75,7 @@ create index if not exists customer_payment_ledger_v2_pending_idx
   where method='Transfer' and status='Menunggu konfirmasi';
 
 alter table public.order_payments_legacy_archive enable row level security;
-alter table public.customer_payment_ledger_v2 enable row level security;
+alter table public.customer_payment_ledger_v2 enable row level security;\ngrant select on public.order_payments_legacy_archive, public.customer_payment_ledger_v2 to authenticated;
 
 drop policy if exists order_payments_legacy_archive_select_approved on public.order_payments_legacy_archive;
 create policy order_payments_legacy_archive_select_approved
@@ -120,7 +120,7 @@ begin
   if p_order_id is null or p_amount is null or p_amount <= 0 then
     raise exception 'Order dan nominal pembayaran wajib valid.';
   end if;
-  if p_method not in ('Tunai','Transfer') then
+  if p_method is null or p_method not in ('Tunai','Transfer') then
     raise exception 'Metode pembayaran tidak valid.';
   end if;
   if p_idempotency_key is null then
@@ -137,7 +137,7 @@ begin
   insert into public.customer_payment_ledger_v2
     (order_id, amount, method, status, note, idempotency_key, created_by, confirmed_by, confirmed_at)
   values
-    (p_order_id, p_amount, p_method, nullif(left(btrim(coalesce(p_note,'')),300),''), p_idempotency_key,
+    (p_order_id, p_amount, p_method, v_status, nullif(left(btrim(coalesce(p_note,'')),300),''), p_idempotency_key,
      auth.uid(), v_confirmed_by, v_confirmed_at)
   on conflict (idempotency_key) do nothing
   returning id into v_id;
