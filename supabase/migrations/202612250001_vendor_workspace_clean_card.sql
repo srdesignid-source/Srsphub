@@ -5,6 +5,7 @@
 alter table public.order_vendor_jobs add column if not exists manager_note text;
 alter table public.orderhub_app_settings add column if not exists vendor_whatsapp_phone text not null default '082227006082';
 alter table public.orders add column if not exists fabric_material text;
+update public.order_vendor_jobs j set fabric_material = o.fabric_material from public.orders o where o.id = j.order_id and coalesce(j.fabric_material, '') = '' and coalesce(o.fabric_material, '') <> '';
 
 create or replace function public.vendor_portal_admin_set_manager_note(p_job_id uuid, p_note text)
 returns void language plpgsql security definer set search_path = public, pg_temp as $$
