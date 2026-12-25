@@ -108,6 +108,7 @@
     const profile = options && options.profile;
     if (!root || !order || !supabase) throw new Error('Payment V2 membutuhkan root, order, dan client Supabase.');
     let rows = [];
+    let pendingIdempotencyKey = null;
     const refresh = async () => {
       root.setAttribute('aria-busy', 'true');
       try {
@@ -131,6 +132,7 @@
       const confirmBackdrop = event.target.closest('[data-payv2-confirm-modal]');
       if (record) {
         const modal = root.querySelector('[data-payv2-modal]');
+        if (!pendingIdempotencyKey) pendingIdempotencyKey = crypto.randomUUID();
         modal.hidden = false;
         modal.querySelector('[name="amount"]').focus();
       } else if (cancel || (backdrop && event.target === backdrop)) {
@@ -179,9 +181,10 @@
           p_amount: amount,
           p_method: method,
           p_note: note || null,
-          p_idempotency_key: crypto.randomUUID()
+          p_idempotency_key: pendingIdempotencyKey || (pendingIdempotencyKey = crypto.randomUUID())
         });
         if (error) throw error;
+        pendingIdempotencyKey = null;
         await refresh();
         const modal = root.querySelector('[data-payv2-modal]');
         if (modal) modal.hidden = true;
