@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout production source
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Verify Cloudflare credentials are configured
         env:
