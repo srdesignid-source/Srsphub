@@ -1,0 +1,27 @@
+/* SRSP Customer Payment V2 panel styles. Load only with the V2 integration adapter. */
+.srsp-payv2{background:#fff;border:1px solid #e8e5f1;border-radius:16px;padding:16px;color:#25213b}
+.srsp-payv2-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.srsp-payv2-head h3{font-size:17px;margin:0}.srsp-payv2-head p,.srsp-payv2-foot{font-size:12px;color:#777b91;margin:4px 0 0}
+.srsp-payv2-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.srsp-payv2-metrics>div{border:1px solid #eae7f2;border-radius:12px;padding:12px;min-width:0}
+.srsp-payv2-metrics span{display:block;font-size:12px;color:#777b91;min-height:32px}
+.srsp-payv2-metrics strong{display:block;font-size:clamp(15px,2vw,21px);overflow-wrap:anywhere;margin-top:5px}
+.srsp-payv2-metrics .confirmed{color:#16794b}.srsp-payv2-metrics .pending{color:#946200}
+.srsp-payv2-warning{margin:12px 0;padding:11px 12px;border-radius:10px;background:#fff7df;border:1px solid #f4d995;color:#77520b;font-size:13px}
+.srsp-payv2-history{margin-top:18px}.srsp-payv2-history h4{display:flex;justify-content:space-between;gap:8px;margin:0 0 9px;font-size:15px}
+.srsp-payv2-history h4 span{font-size:12px;color:#777b91;font-weight:500}
+.srsp-payv2-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:13px 0;border-top:1px solid #efedf5}
+.srsp-payv2-row-main{display:grid;gap:4px;min-width:0}.srsp-payv2-row-main strong{font-size:14px}.srsp-payv2-row-main>span,.srsp-payv2-row-main small{font-size:12px;color:#777b91;overflow-wrap:anywhere}
+.srsp-payv2-row-main button{justify-self:start;margin-top:5px}
+.srsp-payv2-status{border-radius:8px;padding:5px 8px;font-size:11px;font-weight:750;white-space:nowrap;background:#f2f0f7;color:#666}
+.srsp-payv2-status.ok{background:#e8f7ef;color:#16794b}.srsp-payv2-status.wait{background:#fff5d9;color:#946200}
+.srsp-payv2-empty{text-align:center;color:#777b91;padding:20px 8px}
+.srsp-payv2-modal-backdrop{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:14px;background:#18142f88;backdrop-filter:blur(3px)}
+.srsp-payv2-modal-backdrop[hidden]{display:none}
+.srsp-payv2-modal{width:min(470px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 24px 80px #17142633;color:#25213b}
+.srsp-payv2-modal h3{margin:0 0 5px}.srsp-payv2-modal p{font-size:13px;color:#777b91;margin:0 0 16px}
+.srsp-payv2-modal label{display:grid;gap:6px;margin:12px 0;font-size:13px;font-weight:700}
+.srsp-payv2-modal input,.srsp-payv2-modal select{width:100%;padding:12px;border:1px solid #d9d7e4;border-radius:10px;background:#fff;font:inherit}
+.srsp-payv2-modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:17px}
+.srsp-payv2-error{font-size:13px;color:#b42318;background:#fff0ef;border:1px solid #f3c2c0;border-radius:10px;padding:10px;margin-top:12px}
+@media(max-width:650px){.srsp-payv2{padding:13px}.srsp-payv2-head{align-items:flex-start;flex-direction:column}.srsp-payv2-head button{width:100%}.srsp-payv2-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.srsp-payv2-metrics>div{padding:10px}.srsp-payv2-metrics span{min-height:0}.srsp-payv2-row{gap:7px}.srsp-payv2-status{white-space:normal;text-align:center;max-width:115px}}
