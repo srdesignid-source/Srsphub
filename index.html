@@ -470,7 +470,7 @@ let divisionProgressCache={};let divisionProgressSaveTimer=null;function parseRu
 function init(){const c=cfg();if(!c.url||!c.key){show('setup');return}try{sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){show('setup');toast('Konfigurasi Supabase tidak valid');return}sb.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if(session?.user){user=session.user;loadApp()}else{user=null;hide('app');show('auth')}},0)});sb.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadApp()}else show('auth')})}
 $('saveConfig').onclick=()=>{let url=normalizeProjectUrl($('projectUrl').value),key=$('projectKey').value.trim();if(!url||!key){toast('Isi URL dan publishable/anon key yang benar');return}localStorage.setItem(cfgKey,JSON.stringify({url,key}));hide('setup');location.reload()};$('signIn').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)toast(error.message)};$('logout').onclick=()=>sb.auth.signOut();
 async function loadApp(){hide('setup');hide('app');hide('auth');try{
-const appAccessResult=await sb.rpc('orderhub_get_my_app_access');if(appAccessResult.error)throw appAccessResult.error;
+const appAccessResult=await sb.rpc('orderhub_get_my_app_access');if(appAccessResult.error)throw appAccessResult.error;window.srspAppAccess=appAccessResult.data||{can_access_orderhub:false,can_access_vendor:false};window.dispatchEvent(new Event('srsp-app-access-ready'));
 if(!appAccessResult.data?.can_access_orderhub){user=null;profile=null;hide('app');show('auth');toast('Akun ini belum diberi izin mengakses SRSP Hub. Sesi tetap tersimpan agar Vendor Workspace di tab lain tidak ikut logout. Hubungi manager.');return}
 let {data:p,error:pe}=await sb.from('profiles').select('id,email,display_name,avatar_url,role,access_status,can_confirm_transfers').eq('id',user.id).maybeSingle();if(pe)throw pe;
 if(!p||p.access_status!=='approved'){user=null;profile=null;hide('app');show('auth');toast('Profil SRSP belum disetujui atau akses dinonaktifkan. Sesi browser tidak dihapus. Hubungi pemilik SRSP OrderHub.');return}
@@ -735,15 +735,21 @@ init();
 </script><script id="srsp-vendor-nav-integration">
 (function(){
   function addVendorButton(nav,isMobile){
-    if(!nav||nav.querySelector('[data-nav="vendor-workspace"]'))return;
-    var b=document.createElement('button');b.type='button';b.className='nav-item';b.setAttribute('data-nav','vendor-workspace');
-    b.innerHTML=isMobile?'<span class="mobile-nav-icon">🧵</span><span>Produksi Vendor</span>':'🧵 &nbsp; Produksi Vendor';
-    b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();window.location.href='vendor.html';},true);
-    var anchor=nav.querySelector('[data-nav="orders"]');
-    if(anchor&&anchor.parentNode===nav)anchor.insertAdjacentElement('afterend',b);else nav.appendChild(b);
+    if(!nav)return null;
+    var b=nav.querySelector('[data-nav="vendor-workspace"]');
+    if(!b){
+      b=document.createElement('button');b.type='button';b.className='nav-item';b.setAttribute('data-nav','vendor-workspace');
+      b.innerHTML=isMobile?'<span class="mobile-nav-icon">🧵</span><span>Produksi Vendor</span>':'🧵 &nbsp; Produksi Vendor';
+      b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();window.location.href='vendor.html';},true);
+      var anchor=nav.querySelector('[data-nav="orders"]');
+      if(anchor&&anchor.parentNode===nav)anchor.insertAdjacentElement('afterend',b);else nav.appendChild(b);
+    }
+    return b;
   }
-  addVendorButton(document.querySelector('.side-nav'),false);
-  addVendorButton(document.querySelector('.mobile-nav'),true);
+  var buttons=[addVendorButton(document.querySelector('.side-nav'),false),addVendorButton(document.querySelector('.mobile-nav'),true)].filter(Boolean);
+  function applyAccess(){var allowed=!!(window.srspAppAccess&&window.srspAppAccess.can_access_vendor);buttons.forEach(function(b){b.style.display=allowed?'':'none';b.setAttribute('aria-hidden',allowed?'false':'true')})}
+  window.addEventListener('srsp-app-access-ready',applyAccess);
+  applyAccess();
 })();
 </script>
 <script id="restore-inbox-label">(function(){function restore(){document.querySelectorAll('[data-nav="orders"]').forEach(function(b){var spans=b.querySelectorAll('span');if(spans.length)spans[spans.length-1].textContent='Kotak Masuk';else b.textContent='📥 Kotak Masuk'})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore);else restore();setTimeout(restore,400)})();</script>
