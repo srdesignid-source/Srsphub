@@ -91,7 +91,7 @@ create index if not exists customer_payment_ledger_v2_pending_idx
   where method='Transfer' and status='Menunggu konfirmasi';
 
 alter table public.order_payments_legacy_archive enable row level security;
-alter table public.customer_payment_ledger_v2 enable row level security;\ngrant select on public.order_payments_legacy_archive, public.customer_payment_ledger_v2 to authenticated;
+alter table public.customer_payment_ledger_v2 enable row level security;\ngrant select on public.order_payments_legacy_archive, public.customer_payment_ledger_v2 to authenticated;\ngrant select on public.order_payments_legacy_archive, public.customer_payment_ledger_v2 to authenticated;
 
 drop policy if exists order_payments_legacy_archive_select_approved on public.order_payments_legacy_archive;
 create policy order_payments_legacy_archive_select_approved
