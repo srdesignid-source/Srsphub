@@ -7,7 +7,7 @@
 - Existing customer-payment source: `public.order_payments`; vendor payments are separate (`vendor_portal_payments`) and out of scope.
 - 18 legacy payment rows total Rp30,757,000: confirmed Rp24,257,000 and transfer pending Rp6,500,000.
 - 11 orders have payment history; all 27 orders currently have `total_amount = 0`. Those 11 orders with payments also have zero bill totals.
-- `orders.paid_amount` matches the sum of confirmed rows in the old ledger (Rp24,257,000); no orphan payment order IDs were found.
+- `orders.paid_amount` matches the sum of confirmed rows in the old ledger (Rp24,257,000); no orphan payment order IDs were found. Invoice snapshot inspection did not recover the missing bill totals: 26 invoice snapshots are unprinted/no total and the one printed snapshot has total zero.
 - Legacy method `Catatan awal` exists in 4 confirmed rows (Rp7,741,000), in addition to Tunai and Transfer.
 - Existing transfer-confirmation UI permits owner or a profile with `can_confirm_transfers = true`, while `orderhub_confirm_transfer_payment(uuid)` currently enforces owner only. V2 must resolve this in one server-side authorization rule.
 - Existing payment statuses are `Menunggu konfirmasi` and `Terkonfirmasi`; do not use the prototype's display phrase as a DB status.
