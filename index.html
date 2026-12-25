@@ -692,7 +692,25 @@ function printOrder(id){
 }
 window.printOrderCard=printOrder;
 const orderContainer=$id('orders');
-if(orderContainer){new MutationObserver(()=>{document.querySelectorAll('#orders article[data-order-id]').forEach(card=>{const id=card.dataset.orderId;if(!id||card.querySelector('.order-print-button'))return;const b=document.createElement('button');b.className='order-print-button';b.type='button';const orderData=(window.__srspOrders||[]).find(x=>x.id===id)||{};const already=Number(orderData.print_count||0)>0;b.textContent=already?'✓ PRINT ULANG':'▣ PRINT';if(already){b.style.background='#e7f5ec';b.style.color='#166534';b.title='Sudah dicetak '+(orderData.last_printed_at?new Date(orderData.last_printed_at).toLocaleString('id-ID'):'')+' · klik untuk cetak ulang'}b.onclick=()=>{const current=(window.__srspOrders||[]).find(x=>x.id===id),printed=Number(current?.print_count||0)>0;if(!window.confirm(printed?'Artikel ini sudah pernah dicetak. Klik OK untuk cetak ulang, atau Batal untuk membatalkan.':'Cetak artikel ini sekarang? Klik OK untuk melanjutkan.'))return;printOrder(id)};card.appendChild(b)})}).observe(orderContainer,{childList:true,subtree:true});}
+function syncOrderPrintButtons(){
+ document.querySelectorAll('#orders article[data-order-id]').forEach(card=>{
+  const id=card.dataset.orderId;if(!id)return;
+  let b=card.querySelector('.order-print-button');
+  if(!b){b=document.createElement('button');b.className='order-print-button';b.type='button';card.appendChild(b)}
+  const orderData=(window.__srspOrders||[]).find(x=>String(x.id)===String(id))||{};
+  const already=Number(orderData.print_count||0)>0;
+  b.textContent=already?'✓ PRINT ULANG':'▣ PRINT';
+  b.style.background=already?'#e7f5ec':'';
+  b.style.color=already?'#166534':'';
+  b.title=already?'Sudah dicetak '+(orderData.last_printed_at?new Date(orderData.last_printed_at).toLocaleString('id-ID'):'')+' · klik untuk cetak ulang':'Cetak kartu order';
+  if(!b.dataset.printHandler){b.dataset.printHandler='1';b.addEventListener('click',()=>{const current=(window.__srspOrders||[]).find(x=>String(x.id)===String(id)),printed=Number(current?.print_count||0)>0;if(!window.confirm(printed?'Artikel ini sudah pernah dicetak. Klik OK untuk cetak ulang, atau Batal untuk membatalkan.':'Cetak artikel ini sekarang? Klik OK untuk melanjutkan.'))return;printOrder(id)})}
+ });
+}
+if(orderContainer){
+ syncOrderPrintButtons();
+ new MutationObserver(syncOrderPrintButtons).observe(orderContainer,{childList:true,subtree:true});
+ const waitForOrders=setInterval(()=>{if(Array.isArray(window.__srspOrders)&&window.__srspOrders.length){syncOrderPrintButtons();clearInterval(waitForOrders)}},500);
+}
 const originalToast=window.toast; // retain existing app feedback behavior
 const waitForOrders=setInterval(()=>{if(Array.isArray(window.__srspOrders)&&window.__srspOrders.length){clearInterval(waitForOrders)}},500);
 })();
