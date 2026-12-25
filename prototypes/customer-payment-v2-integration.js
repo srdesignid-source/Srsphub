@@ -90,6 +90,14 @@
           <div class="srsp-payv2-modal-actions"><button type="button" class="secondary" data-payv2-action="cancel">Batal</button><button type="submit" class="primary">Simpan pembayaran</button></div>
           <div class="srsp-payv2-error" role="alert" hidden></div>
         </form>
+      </div>
+      <div class="srsp-payv2-modal-backdrop" data-payv2-confirm-modal hidden>
+        <section class="srsp-payv2-modal" role="dialog" aria-modal="true" aria-labelledby="payv2ConfirmTitle">
+          <h3 id="payv2ConfirmTitle">Konfirmasi transfer</h3>
+          <p>Pastikan dana benar-benar sudah masuk ke rekening SRSP. Konfirmasi akan dicatat dalam riwayat.</p>
+          <div class="srsp-payv2-modal-actions"><button type="button" class="secondary" data-payv2-action="cancel-confirm">Batal</button><button type="button" class="primary" data-payv2-action="confirm-now">Ya, dana sudah masuk</button></div>
+          <div class="srsp-payv2-error" data-payv2-confirm-error role="alert" hidden></div>
+        </section>
       </div>`;
   }
 
@@ -117,7 +125,10 @@
       const record = event.target.closest('[data-payv2-action="record"]');
       const cancel = event.target.closest('[data-payv2-action="cancel"]');
       const confirm = event.target.closest('[data-payv2-confirm]');
+      const confirmNow = event.target.closest('[data-payv2-action="confirm-now"]');
+      const cancelConfirm = event.target.closest('[data-payv2-action="cancel-confirm"]');
       const backdrop = event.target.closest('[data-payv2-modal]');
+      const confirmBackdrop = event.target.closest('[data-payv2-confirm-modal]');
       if (record) {
         const modal = root.querySelector('[data-payv2-modal]');
         modal.hidden = false;
@@ -126,15 +137,26 @@
         const modal = root.querySelector('[data-payv2-modal]');
         if (modal) modal.hidden = true;
       } else if (confirm) {
-        if (!window.confirm('Pastikan dana benar-benar sudah masuk. Konfirmasi ini akan dicatat dalam riwayat.')) return;
-        confirm.disabled = true;
+        const modal = root.querySelector('[data-payv2-confirm-modal]');
+        modal.dataset.paymentId = confirm.dataset.payv2Confirm;
+        modal.hidden = false;
+      } else if (cancelConfirm || (confirmBackdrop && event.target === confirmBackdrop)) {
+        const modal = root.querySelector('[data-payv2-confirm-modal]');
+        if (modal) modal.hidden = true;
+      } else if (confirmNow) {
+        const modal = root.querySelector('[data-payv2-confirm-modal]');
+        const errorBox = modal.querySelector('[data-payv2-confirm-error]');
+        confirmNow.disabled = true; errorBox.hidden = true;
         try {
-          const { error } = await supabase.rpc(RPC_CONFIRM, { p_payment_id: confirm.dataset.payv2Confirm });
+          const { error } = await supabase.rpc(RPC_CONFIRM, { p_payment_id: modal.dataset.paymentId });
           if (error) throw error;
+          modal.hidden = true;
           await refresh();
         } catch (error) {
-          window.alert('Konfirmasi gagal: ' + (error.message || error));
-          confirm.disabled = false;
+          errorBox.hidden = false;
+          errorBox.textContent = 'Konfirmasi gagal: ' + (error.message || error);
+        } finally {
+          confirmNow.disabled = false;
         }
       }
     });
