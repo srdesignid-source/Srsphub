@@ -34,3 +34,9 @@ Supabase project: `ztqnvuusizzsawpkgmcs` (SRSP PROJECT HUB)
 
 ## Safety
 This was a read-only audit. No production SQL, data, policies, Cloudflare deployment, or `main` files were changed. Zero bill totals are a blocker for a reliable remaining-balance display and must be reconciled against original invoices/order evidence before cutover.
+
+## Bill-total source investigation
+- `order_documents` has 27 Invoice rows: 26 are not printed and have no `total_amount` in the saved snapshot; the one printed Invoice snapshot has a total of zero.
+- All 27 Sales Order (SO) snapshots have no `total_amount`, as expected for that document type.
+- Recent order activity logs do not contain a usable total-amount value.
+- Therefore, the current database snapshots do not provide reliable source values to reconstruct the 27 bill totals. Those totals must be checked against original invoices, quotes, customer agreements, or other trusted records before a safe cutover.
