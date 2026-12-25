@@ -669,9 +669,7 @@ function renderCustomers(){
 window.editCustomerRecord=id=>showCustomerModal(customers.find(c=>c.id===id)); window.addCustomerFromOrder=callback=>{window.__orderCustomerSaved=callback;showCustomerModal(null)};
 $id('customerAdd').onclick=()=>showCustomerModal(null);
 $id('customerSearch').addEventListener('input',renderCustomers);
-$id('customerPrint').onclick=()=>{const rows=customers.filter(c=>[c.customer_name,c.phone,c.address,c.first_order_type].join(' ').toLowerCase().includes(($id('customerSearch').value||'').toLowerCase()));const w=window.open('','_blank');if(!w){window.toast?.('Izinkan popup untuk mencetak daftar pelanggan.');return}w.document.write('<!doctype html><html><head><title>Database Pelanggan SRSP</title><style>body{font:12px Arial;padding:18px}h2{margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #aaa;padding:7px;text-align:left}th{background:#eee}@page{size:A4 landscape;margin:10mm}</style></head><body><h2>DATABASE PELANGGAN — SRSP</h2><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p><table><thead><tr><th>Nama</th><th>Nomor HP</th><th>Tanggal input pertama</th><th>Jenis order pertama</th><th>Alamat</th></tr></thead><tbody>'+rows.map(c=>'<tr><td>'+safe(c.customer_name)+'</td><td>'+safe(c.phone||'')+'</td><td>'+safe(c.first_order_at?new Date(c.first_order_at).toLocaleDateString('id-ID'):'')+'</td><td>'+safe(c.first_order_type)+'</td><td>'+safe(c.address)+'</td></tr>').join('')+'</tbody></table><script>window.onload=()=>window.print()<\/script> 
-
-</body></html>');w.document.close()};
+$id('customerPrint').onclick=()=>{const rows=customers.filter(c=>[c.customer_name,c.phone,c.address,c.first_order_type].join(' ').toLowerCase().includes(($id('customerSearch').value||'').toLowerCase()));const w=window.open('','_blank');if(!w){window.toast?.('Izinkan popup untuk mencetak daftar pelanggan.');return}w.document.write('<!doctype html><html><head><title>Database Pelanggan SRSP</title><style>body{font:12px Arial;padding:18px}h2{margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #aaa;padding:7px;text-align:left}th{background:#eee}@page{size:A4 landscape;margin:10mm}</style></head><body><h2>DATABASE PELANGGAN — SRSP</h2><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p><table><thead><tr><th>Nama</th><th>Nomor HP</th><th>Tanggal input pertama</th><th>Jenis order pertama</th><th>Alamat</th></tr></thead><tbody>'+rows.map(c=>'<tr><td>'+safe(c.customer_name)+'</td><td>'+safe(c.phone||'')+'</td><td>'+safe(c.first_order_at?new Date(c.first_order_at).toLocaleDateString('id-ID'):'')+'</td><td>'+safe(c.first_order_type)+'</td><td>'+safe(c.address)+'</td></tr>').join('')+'</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close()};
 function csvEscape(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
 $id('customerExport').onclick=async()=>{if(!window.XLSX){window.toast?.('Library Excel belum termuat. Coba muat ulang.');return}const ws=XLSX.utils.json_to_sheet(customers.map(c=>({'Nama':c.customer_name,'Nomor HP':c.phone||'','Terakhir order':c.first_order_at?String(c.first_order_at).slice(0,10):'','Jenis order':c.first_order_type||'','Alamat':c.address||''})));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Pelanggan');XLSX.writeFile(wb,'Database-Pelanggan-SRSP.xlsx')};
 $id('customerImport').onclick=()=>$id('customerImportFile').click();
@@ -692,7 +690,25 @@ function printOrder(id){
 }
 window.printOrderCard=printOrder;
 const orderContainer=$id('orders');
-if(orderContainer){new MutationObserver(()=>{document.querySelectorAll('#orders article[data-order-id]').forEach(card=>{const id=card.dataset.orderId;if(!id||card.querySelector('.order-print-button'))return;const b=document.createElement('button');b.className='order-print-button';b.type='button';const orderData=(window.__srspOrders||[]).find(x=>x.id===id)||{};const already=Number(orderData.print_count||0)>0;b.textContent=already?'✓ PRINT ULANG':'▣ PRINT';if(already){b.style.background='#e7f5ec';b.style.color='#166534';b.title='Sudah dicetak '+(orderData.last_printed_at?new Date(orderData.last_printed_at).toLocaleString('id-ID'):'')+' · klik untuk cetak ulang'}b.onclick=()=>{const current=(window.__srspOrders||[]).find(x=>x.id===id),printed=Number(current?.print_count||0)>0;if(!window.confirm(printed?'Artikel ini sudah pernah dicetak. Klik OK untuk cetak ulang, atau Batal untuk membatalkan.':'Cetak artikel ini sekarang? Klik OK untuk melanjutkan.'))return;printOrder(id)};card.appendChild(b)})}).observe(orderContainer,{childList:true,subtree:true});}
+function syncOrderPrintButtons(){
+ document.querySelectorAll('#orders article[data-order-id]').forEach(card=>{
+  const id=card.dataset.orderId;if(!id)return;
+  let b=card.querySelector('.order-print-button');
+  if(!b){b=document.createElement('button');b.className='order-print-button';b.type='button';card.appendChild(b)}
+  const orderData=(window.__srspOrders||[]).find(x=>String(x.id)===String(id))||{};
+  const already=Number(orderData.print_count||0)>0;
+  b.textContent=already?'✓ PRINT ULANG':'▣ PRINT';
+  b.style.background=already?'#e7f5ec':'';
+  b.style.color=already?'#166534':'';
+  b.title=already?'Sudah dicetak '+(orderData.last_printed_at?new Date(orderData.last_printed_at).toLocaleString('id-ID'):'')+' · klik untuk cetak ulang':'Cetak kartu order';
+  if(!b.dataset.printHandler){b.dataset.printHandler='1';b.addEventListener('click',()=>{const current=(window.__srspOrders||[]).find(x=>String(x.id)===String(id)),printed=Number(current?.print_count||0)>0;if(!window.confirm(printed?'Artikel ini sudah pernah dicetak. Klik OK untuk cetak ulang, atau Batal untuk membatalkan.':'Cetak artikel ini sekarang? Klik OK untuk melanjutkan.'))return;printOrder(id)})}
+ });
+}
+if(orderContainer){
+ syncOrderPrintButtons();
+ new MutationObserver(syncOrderPrintButtons).observe(orderContainer,{childList:true,subtree:true});
+ const waitForOrders=setInterval(()=>{if(Array.isArray(window.__srspOrders)&&window.__srspOrders.length){syncOrderPrintButtons();clearInterval(waitForOrders)}},500);
+}
 const originalToast=window.toast; // retain existing app feedback behavior
 const waitForOrders=setInterval(()=>{if(Array.isArray(window.__srspOrders)&&window.__srspOrders.length){clearInterval(waitForOrders)}},500);
 })();
