@@ -47,8 +47,7 @@
     const t = totals(order, rows);
     const canConfirm = profile && (
       profile.role === 'owner' ||
-      profile.can_confirm_transfers === true ||
-      String(profile.email || '').toLowerCase() === 'srdesign.id@gmail.com'
+      profile.can_confirm_transfers === true
     );
     root.innerHTML = `
       <section class="srsp-payv2" aria-label="Panel pembayaran order">
