@@ -47,6 +47,44 @@
 @media(max-width:1050px){.vendor-card-layout{grid-template-columns:minmax(200px,30%) minmax(0,1fr);gap:14px}.vendor-preview{height:235px;max-height:235px}.manager-note-box{grid-column:1/-1;height:112px;align-self:stretch}.quick-checklist{margin-top:14px}}
 @media(max-width:680px){.vendor-job{padding:11px!important;margin:9px auto!important}.vendor-card-layout{grid-template-columns:1fr;gap:11px}.vendor-preview{width:100%;height:auto;max-height:290px;aspect-ratio:1/1;object-fit:contain}.vendor-order-code{font-size:16px}.vendor-job .job-title{font-size:17px}.vendor-tags span{font-size:10px}.quantity-tag{font-size:30px!important}.vendor-action-stack{max-width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}.vendor-download-stack{width:100%}.vendor-action-button{width:100%;min-height:34px;font-size:11px!important}.vendor-action-line{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:4px}.vendor-action-line .vendor-action-button{flex-basis:auto}.print-status{font-size:10px}.manager-note-box{grid-column:auto;height:110px}.quick-checklist{margin-top:13px;padding:9px}.quick-checklist-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.quick-check{white-space:normal;padding:7px;min-width:0}.vendor-card-footer{position:relative}.vendor-archive-button{width:100%}}
 
+
+/* Mobile compact vendor card: reduce vertical scrolling while keeping all actions usable */
+@media(max-width:680px){
+  .vendor-job{padding:7px!important;margin:6px auto!important;border-radius:12px!important}
+  .vendor-card-layout{grid-template-columns:minmax(0,1fr);gap:6px}
+  .vendor-preview{width:100%;height:122px;max-height:122px;aspect-ratio:auto;object-fit:contain;border-radius:8px}
+  .vendor-order-code{font-size:13px;line-height:1.15;margin:0 0 3px}
+  .vendor-job .job-title{font-size:15px;line-height:1.15;margin:0 0 3px}
+  .vendor-job .job-customer{font-size:11px;line-height:1.2;margin:0 0 4px}
+  .vendor-tags{gap:4px;margin:4px 0 5px}
+  .vendor-tags span{padding:4px 6px;font-size:9px!important;border-radius:6px}
+  .quantity-tag{font-size:22px!important;padding:1px 5px!important}
+  .deadline-tag{font-size:10px!important}
+  .vendor-action-stack{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:5px}
+  .vendor-download-stack{width:auto;max-width:none;min-width:0}
+  .vendor-action-button{width:100%;min-height:29px;padding:5px 7px!important;font-size:10px!important;gap:5px;border-radius:6px!important}
+  .vendor-action-line{width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:2px}
+  .vendor-action-line .vendor-action-button{flex:1 1 auto}
+  .print-status{font-size:9px;white-space:normal}
+  .proof-gallery{margin-top:2px}
+  .proof-thumbnails img{width:34px;height:34px}
+  .manager-note-box{height:68px;padding:0 8px;border-radius:9px}
+  .manager-note-box label,.manager-note-box>b{font-size:10px;margin:5px 0 2px}
+  .manager-note-box textarea{font-size:10px;line-height:1.25;padding:1px 1px 4px}
+  .manager-note-text{font-size:10px;margin-bottom:4px}
+  .note-save-status{min-height:8px;font-size:8px;margin-bottom:2px}
+  .quick-checklist{margin:7px 0 0;padding:7px;border-radius:9px}
+  .quick-checklist-title{margin-bottom:5px}
+  .quick-checklist-title b{font-size:11px}
+  .quick-checklist-title span{font-size:9px}
+  .quick-checklist-items{gap:4px}
+  .quick-check{gap:4px;padding:4px 5px;border-radius:6px;font-size:9px;line-height:1.1}
+  .quick-check input{width:12px;height:12px;min-width:12px}
+  .quick-progress{height:4px;margin-top:6px}
+  .vendor-card-footer{margin-top:6px;padding-top:6px}
+  .vendor-archive-button{min-height:31px;padding:6px 10px!important;font-size:10px!important;border-radius:7px!important}
+}
+
 /* Bulk actions for the Vendor file archive */
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}.file-archive-bulkbar{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:10px;padding:11px 12px;margin:10px 0 12px;border:1px solid #dce5f0;background:#f8fbff;border-radius:10px}
 .file-archive-select-all,.file-archive-select{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#334155;font-size:11px;font-weight:750;cursor:pointer;margin:0}
