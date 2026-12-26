@@ -692,13 +692,24 @@ $('orderForm').onsubmit=async e=>{
   if(id&&!result.data?.id)throw new Error('Perubahan tidak tersimpan: order tidak ditemukan atau akun ini tidak memiliki izin mengeditnya. Muat ulang daftar order dan coba lagi.');
   if(!id&&!orderId)throw new Error('Database belum mengembalikan ID order. Periksa daftar order sebelum mencoba menyimpan ulang.');
   orderSaved=true;
+  let vendorMaterialWarning='';
+  if(id){
+   const jobsResult=await sb.from('order_vendor_jobs').select('id').eq('order_id',orderId);
+   if(jobsResult.error){vendorMaterialWarning=' Bahan kain tersimpan di order, tetapi sinkronisasi kartu vendor belum terverifikasi.'}
+   else if(jobsResult.data?.length){
+    for(const job of jobsResult.data){
+     const syncResult=await sb.rpc('vendor_portal_admin_set_material',{p_job_id:job.id,p_material:payload.fabric_material||''});
+     if(syncResult.error)vendorMaterialWarning=' Bahan kain tersimpan di order, tetapi kartu vendor belum tersinkron. Buka Produksi Vendor dan periksa bahan kain.';
+    }
+   }
+  }
   if(selectedReferenceFiles.length){
    try{await uploadOrderReferences(orderId,selectedReferenceFiles)}
    catch(err){attachmentWarning='Order sudah tersimpan, tetapi gambar referensi gagal diunggah: '+(err?.message||'kesalahan tidak diketahui')+'. Buka Edit Order untuk mengunggah ulang.'}
   }
   hide('orderModal');
   $('orderForm').reset();selectedReferenceFiles=[];$('referencePreview').innerHTML='';$('existingReferences').innerHTML='';
-  toast(attachmentWarning|| (id?'Perubahan order berhasil disimpan.':'Order baru berhasil disimpan.'));
+  toast(attachmentWarning||vendorMaterialWarning|| (id?'Perubahan order berhasil disimpan.':'Order baru berhasil disimpan.'));
   await loadOrders();
  }catch(err){
   toast((orderSaved?'Order tersimpan. ':'Gagal menyimpan order: ')+(err?.message||'Terjadi kesalahan tidak diketahui.'));
