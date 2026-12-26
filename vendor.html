@@ -189,7 +189,7 @@ files=await Promise.all((rr[0].data||[]).map(async function(f){if(/^image\//i.te
 let attached=[];
 if(mode==='admin'&&appAccess.can_access_orderhub){
 const orderIds=Array.from(new Set(jobs.map(function(j){return j.order_id})));
-if(orderIds.length){const ar=await supa.from('order_attachments').select('id,order_id,storage_path,file_name,mime_type,file_size,created_at').in('order_id',orderIds);if(ar.error)throw ar.error;attached=(ar.data||[]).map(function(a){return Object.assign({},a,{attachment_id:a.id,job_id:(jobs.find(function(j){return j.order_id===a.order_id})||{}).id})})}
+if(orderIds.length){const ar=await supa.from('order_attachments').select('id,order_id,storage_path,file_name,mime_type,file_size,created_at').in('order_id',orderIds);if(ar.error)throw ar.error;attached=(ar.data||[]).flatMap(function(a){return jobs.filter(function(j){return j.order_id===a.order_id}).map(function(j){return Object.assign({},a,{attachment_id:a.id,job_id:j.id})})})}
 }else if(mode==='admin'){
 const ar=await supa.rpc('vendor_portal_admin_get_order_attachments');if(ar.error)throw ar.error;attached=ar.data||[];
 }else{
@@ -197,7 +197,7 @@ const ar=await supa.rpc('vendor_portal_my_order_attachments');if(ar.error)throw 
 }
 const attachmentArchiveMap=new Map((rr[5].data||[]).map(function(x){return [x.job_id+'|'+x.attachment_id,x]}));
 const previewSeen=new Set();
-const previewFiles=await Promise.all(attached.filter(function(a){if(!a.job_id)return false;const key=a.storage_path||a.attachment_id||a.id;if(previewSeen.has(key))return false;previewSeen.add(key);return true}).map(async function(a){const u=await supa.storage.from('order-references').createSignedUrl(a.storage_path,900),archive=attachmentArchiveMap.get(a.job_id+'|'+a.attachment_id);return Object.assign({},a,{id:'orderref:'+a.attachment_id,category:'order_preview',is_current:true,archived_at:archive?.archived_at||null,archived_by:archive?.archived_by||null,archive_reason:archive?.archive_reason||null,storage_bucket:'order-references',preview_url:u.error?'':u.data.signedUrl})}));
+const previewFiles=await Promise.all(attached.filter(function(a){if(!a.job_id)return false;const key=String(a.job_id)+'|'+(a.storage_path||a.attachment_id||a.id);if(previewSeen.has(key))return false;previewSeen.add(key);return true}).map(async function(a){const u=await supa.storage.from('order-references').createSignedUrl(a.storage_path,900),archive=attachmentArchiveMap.get(a.job_id+'|'+a.attachment_id);return Object.assign({},a,{id:'orderref:'+a.attachment_id,category:'order_preview',is_current:true,archived_at:archive?.archived_at||null,archived_by:archive?.archived_by||null,archive_reason:archive?.archive_reason||null,storage_bucket:'order-references',preview_url:u.error?'':u.data.signedUrl})}));
 files=files.concat(previewFiles);checklists=rr[1].data||[];notes=rr[2].data||[];bills=rr[3].data||[];payments=rr[4].data||[];
 }else{files=[];checklists=[];notes=[];bills=[];payments=[]}
 renderJobs();renderStats();if(mode==='admin'&&appAccess.can_access_orderhub)renderOrderPicker()
