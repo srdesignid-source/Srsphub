@@ -63,11 +63,13 @@ Deno.serve(async (req: Request) => {
     if (username) { updates.email = nextEmail; updates.email_confirm = true; }
     const { error: authUpdateError } = await admin.auth.admin.updateUserById(userId, updates);
     if (authUpdateError) return json(400, { error: "Perubahan autentikasi gagal: " + authUpdateError.message });
-    const { error: profileError } = await admin.from("profiles").update({ display_name: displayName, email: nextEmail, updated_at: new Date().toISOString() }).eq("id", userId);
-    if (profileError) return json(500, { error: "Data autentikasi sudah diperbarui, tetapi profil gagal disinkronkan. Jangan hapus akun; muat ulang dan hubungi administrator. Detail: " + profileError.message });
-    const { error: accessError } = await admin.from("orderhub_user_app_access").update({ display_name: displayName, email: nextEmail, updated_at: new Date().toISOString() }).eq("user_id", userId);
-    if (accessError) console.warn("Profil akses aplikasi tidak dapat disinkronkan:", accessError.message);
-    return json(200, { success: true, message: "Akun berhasil diperbarui." });
+    const { error: syncError } = await admin.rpc("orderhub_sync_managed_profile", {
+      p_user_id: userId,
+      p_email: nextEmail,
+      p_display_name: displayName,
+    });
+    if (syncError) return json(500, { error: "Autentikasi diperbarui, tetapi sinkronisasi profil gagal. Jangan ulangi reset password dulu. Detail: " + syncError.message });
+    return json(200, { success: true, message: "Akun berhasil diperbarui dan disinkronkan." });
   } catch (error) {
     console.error("Kesalahan pengelolaan akun:", error instanceof Error ? error.message : error);
     return json(500, { error: "Terjadi kesalahan server saat memperbarui akun." });
