@@ -682,7 +682,24 @@ const STATUS_CUSTOMER_MESSAGES={
 'Selesai':'Pesananmu telah selesai. Terima kasih sudah mempercayakan kebutuhan kaos dan sablonmu kepada SRSP. Semoga puas dengan hasilnya!',
 'Dibatalkan':'Pesanan ini berstatus dibatalkan. Silakan hubungi tim SRSP jika membutuhkan informasi lebih lanjut.'
 };
-const CUSTOM_JERSEY_CUSTOMER_MESSAGES={\n'Cek file':'Tim sedang memeriksa file desain dan spesifikasi jersey agar siap diproses dengan benar.',\n'Kelengkapan layout':'Tim sedang memeriksa kelengkapan layout jersey. Jika ada data atau detail yang perlu dikonfirmasi, kami akan menghubungi Kakak.',\n'Kirim data cetak':'Data desain jersey sedang disiapkan dan dikirim ke bagian produksi cetak.',\n'Kain print ready':'Persiapan kain untuk proses printing sedang dilakukan.',\n'Layout print':'Layout printing jersey sedang disiapkan agar penempatan desain sesuai dengan spesifikasi pesanan.',\n'Proses potong':'Bahan jersey sedang dalam proses pemotongan sesuai pola dan ukuran.',\n'Proses jahit':'Bagian jersey yang sudah dipotong sedang dalam proses penjahitan.',\n'Finishing setrika':'Jersey sedang melalui proses finishing dan pemeriksaan hasil agar rapi sebelum dikemas.',\n'Lipat & packing':'Jersey sedang dilipat dan dikemas untuk persiapan penyelesaian pesanan.',\n'Selesai':'Alhamdulillah, proses produksi jersey sudah selesai. Tim SRSP akan mengabari Kakak terkait pengambilan atau pengiriman pesanan.'\n};\nfunction statusWhatsAppMessage(o,status){const link=window.PUBLIC_STATUS_BASE+'?order='+encodeURIComponent(o.order_no||'');const isJersey=isCustomJerseyOrder(o?.order_type);const message=isJersey?(CUSTOM_JERSEY_CUSTOMER_MESSAGES[status]||'Tim SRSP sedang memperbarui perkembangan produksi custom jersey Kakak.'):(STATUS_CUSTOMER_MESSAGES[status]||'Tim SRSP sedang memperbarui informasi pesananmu.');return `Halo ${o.customer_name||'Kak'}, izin menginformasikan perkembangan pesanan dari SRSP. 😊\n\nNO. ORDER: *${o.order_no||'-'}*\nJENIS PESANAN: *${isJersey?'Custom Jersey':(canonicalOrderType(o.order_type)||'Pesanan SRSP')}*\nSTATUS PRODUKSI: *${status}*\n\n${message}\n\nKakak dapat memantau status pesanan melalui tautan berikut:\n${link}\n\nTerima kasih sudah mempercayakan pesanan kepada SRSP. 🙏`}
+const CUSTOM_JERSEY_CUSTOMER_MESSAGES={
+'Cek file':'Tim sedang memeriksa file desain dan spesifikasi jersey agar siap diproses dengan benar.',
+'Kelengkapan layout':'Tim sedang memeriksa kelengkapan layout jersey. Jika ada data atau detail yang perlu dikonfirmasi, kami akan menghubungi Kakak.',
+'Kirim data cetak':'Data desain jersey sedang disiapkan dan dikirim ke bagian produksi cetak.',
+'Kain print ready':'Persiapan kain untuk proses printing sedang dilakukan.',
+'Layout print':'Layout printing jersey sedang disiapkan agar penempatan desain sesuai dengan spesifikasi pesanan.',
+'Proses potong':'Bahan jersey sedang dalam proses pemotongan sesuai pola dan ukuran.',
+'Proses jahit':'Bagian jersey yang sudah dipotong sedang dalam proses penjahitan.',
+'Finishing setrika':'Jersey sedang melalui proses finishing dan pemeriksaan hasil agar rapi sebelum dikemas.',
+'Lipat & packing':'Jersey sedang dilipat dan dikemas untuk persiapan penyelesaian pesanan.',
+'Selesai':'Alhamdulillah, proses produksi jersey sudah selesai. Tim SRSP akan mengabari Kakak terkait pengambilan atau pengiriman pesanan.'
+};
+function statusWhatsAppMessage(o,status){
+ const link=window.PUBLIC_STATUS_BASE+'?order='+encodeURIComponent(o.order_no||'');
+ const isJersey=isCustomJerseyOrder(o?.order_type);
+ const message=isJersey?(CUSTOM_JERSEY_CUSTOMER_MESSAGES[status]||'Tim SRSP sedang memperbarui perkembangan produksi custom jersey Kakak.'):(STATUS_CUSTOMER_MESSAGES[status]||'Tim SRSP sedang memperbarui informasi pesananmu.');
+ return 'Halo '+(o.customer_name||'Kak')+', izin menginformasikan perkembangan pesanan dari SRSP. 😊\n\nNO. ORDER: *'+(o.order_no||'-')+'*\nJENIS PESANAN: *'+(isJersey?'Custom Jersey':(canonicalOrderType(o.order_type)||'Pesanan SRSP'))+'*\nSTATUS PRODUKSI: *'+status+'*\n\n'+message+'\n\nKakak dapat memantau status pesanan melalui tautan berikut:\n'+link+'\n\nTerima kasih sudah mempercayakan pesanan kepada SRSP. 🙏';
+}
 window.changeOrderStatus=async(id,status)=>{const o=orders.find(x=>x.id===id);if(!o||o.status==='Menunggu verifikasi'){toast('Terima order terlebih dahulu sebelum mengubah status.');await loadOrders();return}if(!STATUSES.includes(status)){toast('Status tidak dikenal.');await loadOrders();return}if(status===canonicalStatus(o.status)){return}if(status==='Dibatalkan'&&!await uiConfirm({title:'Batalkan pesanan?',message:`Order ${o.order_no} akan diberi status Dibatalkan. Pastikan pembatalan sudah disepakati dengan pelanggan.`,icon:'⚠️',variant:'danger',confirmText:'Ya, batalkan',cancelText:'Kembali'})){await loadOrders();return}
 // Pilihan kabari customer memakai dialog visual. Tab WhatsApp dibuka langsung dari klik tombol dialog agar tidak diblokir browser.
 let waWindow=null;let waUrl='';
